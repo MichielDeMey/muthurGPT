@@ -30,8 +30,8 @@ SAVE_EXT = ".json"
 # Config keys
 CONFIG_KEY_DEBUG = "debug"
 CONFIG_KEY_SKIP_INTRO = "skip_intro"
-CONFIG_KEY_OPENAI_MODEL = "openai_model"
-CONFIG_KEY_OPENAI_API_KEY = "openai_api_key"
+CONFIG_KEY_OLLAMA_MODEL = "ollama_model"
+CONFIG_KEY_OLLAMA_HOST = "ollama_host"
 CONFIG_KEY_GENERIC_BOT_MESSAGE = "generic_bot_message"
 CONFIG_KEY_HEADER_NAME = "header_name"
 CONFIG_KEY_DEFAULT_SPEED = "default_speed"
@@ -41,4 +41,4 @@ CONFIG_KEY_TEXT_TO_SPEECH = "text_to_speech"
 CONFIG_KEY_FORCE_UPPER_CASE = "force_upper_case"
 
 # Envvars
-ENVVAR_OPENAI_API_KEY = "OPENAI_API_KEY"
+ENVVAR_OLLAMA_HOST = "OLLAMA_HOST"

@@ -110,8 +110,8 @@ class MuthurController():
             print('Reloading test bot')
             self.bot = bots.TestBot(self.plugin)
         else:
-            print('Reloading GPT bot')
-            self.bot = bots.GPTBot(self.plugin.build_prompt(), self.config)
+            print('Reloading Ollama bot')
+            self.bot = bots.OllamaBot(self.plugin.build_prompt(), self.config)
         print('ChatBot reloaded successfully')
 
     @staticmethod
@@ -135,6 +135,13 @@ class MuthurController():
         path_resolver = path_utils.PathResolver(args.plugin_name)  # regardless of savefile
         if not args.save_file:
             config = app_config.Config(args.plugin_name)
+
+        # Apply CLI overrides so they persist through bot reloads
+        if args.host:
+            config.set(constants.CONFIG_KEY_OLLAMA_HOST, args.host, set_new=True)
+        if args.model:
+            config.set(constants.CONFIG_KEY_OLLAMA_MODEL, args.model, set_new=True)
+
         terminal = muthur_terminal.MuthurTerminal(config, path_resolver, args.mute)
         plugin = plugin_base.Plugin.create_plugin(
             args.plugin_name, config, terminal, path_resolver)  # regardless of savefile

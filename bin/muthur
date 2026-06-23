@@ -14,7 +14,7 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--debug", action="store_true",
-        help="Run in debug mode to use local testing rather than chatGPT. "
+        help="Run in debug mode to use local testing rather than the Ollama model. "
         "Be aware debug can also be specified in the config. If debug mode "
         "via either means, then muthur will run in debug mode.")
     parser.add_argument(
@@ -24,8 +24,11 @@ def parse_args():
         "--mute", action="store_true",
         help="Run with no sound.")
     parser.add_argument(
-        "--api-key", help="Specify an openAI API key. Can also be supplied via "
-        "config or environment variable. Envvar is preferred.")
+        "--host", help="Specify the Ollama host URL (e.g. http://localhost:11434). "
+        "Can also be supplied via config or the OLLAMA_HOST environment variable.")
+    parser.add_argument(
+        "--model", help="Specify the Ollama model to use (e.g. llama3.1). "
+        "Overrides the ollama_model value in the config.")
     parser.add_argument(
         "--save", default=None, dest="save_file",
         help="Specify save file name to be loaded")

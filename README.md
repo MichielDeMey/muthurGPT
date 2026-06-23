@@ -2,7 +2,7 @@
 
 **muthurGPT** is a chat bot that simulates an onboard computer such as MU/TH/UR for Alien RPG or other TTRPGs.
 
-It runs via OpenAI's API, and requires that you make a paid account with them to run. These are charged by OpenAI per token.
+It runs entirely locally via [Ollama](https://ollama.com), using an open source model of your choice. No paid account or API key is required.
 
 This was a quick weekend project, but feel free to add new plugins or features. I've tried to design this in a modular way to allow the easy addition of new story contexts via the plugin system.
 
@@ -21,12 +21,20 @@ This package outputs directly to stdout. I recommend running this on a terminal 
 
 I recommend using a rather large terminal font size to get the right look. The included ascii art assumes a minimum terminal width of 64 characters. That said, I wouldn't recommend going higher than 100.
 
+### Prerequisites
+This relies on a local [Ollama](https://ollama.com) install to run the model.
+
+1) Install Ollama (e.g. ``brew install ollama`` on macOS, or see the Ollama site).
+2) Start the Ollama daemon with ``ollama serve``.
+3) Pull a model, e.g. ``ollama pull llama3.1``. This should match the ``ollama_model`` value in the config.
+
 ### Installation
 This is all python, so installation is pretty straightforward.
 
-1) Update the config with your openAI API key.
-2) Until you get your look right, I recommend specifying ``debug=true`` in the config so that it doesn't access openAI while you're iterating on cool-retro-terminal settings/etc.
-3) Add the muthur script in the bin dir to your path or just run it directly. Run ``muthur --plugin cronus`` for the Cronus' onboard MU/TH/UR or ``muthur --plugin montero`` for the montero.
+1) Install the python dependencies with ``pip install -r requirements.txt``.
+2) (Optional) Update the config to choose a different ``ollama_model`` or ``ollama_host``.
+3) Until you get your look right, I recommend specifying ``debug=true`` in the config so that it doesn't access the model while you're iterating on cool-retro-terminal settings/etc.
+4) Add the muthur script in the bin dir to your path or just run it directly. Run ``muthur --plugin cronus`` for the Cronus' onboard MU/TH/UR or ``muthur --plugin montero`` for the montero.
 
 To be honest, I haven't attempted to run this from another machine yet, so I might have missed some steps.
 
@@ -35,8 +43,8 @@ You can configure MU/TH/UR plugins for different acts and story points. For exam
 
 Each plugin can have their own overrides in the config. When running in the context of a plugin, plugin values will be used instead of the config defaults if both exist. For a simple example, the Fort Nebraska plugin overwrites the title bar with A.P.O.L.L.O. instead of MU/TH/UR.
 
-### OPENAI API KEY
-The API key can be set via the environment variable ``OPENAI_API_KEY``, via command line arg, or via the config key ``openai_api_key``. I would suggest the former options for safety, but the config key can be used to simplify setup. I would recommend disabling auto-refill on your account balance, and only adding money incrementally.
+### Model and host
+The Ollama model is set via the config key ``ollama_model`` (default ``llama3.1``). Make sure you have pulled it with ``ollama pull <model>``. The Ollama host can be set via the config key ``ollama_host``, the ``OLLAMA_HOST`` environment variable, or the ``--host`` command line arg. It defaults to ``http://localhost:11434``.
 
 ## Plugins
 
@@ -45,7 +53,7 @@ A plugin in **muthurGPT** can be loaded to initialize MU/TH/UR in different cont
 
 ### How to install a plugin
 - Drag and drop the new plugin directory into your muthur_plugins directory.
-- Only do so from trusted sources, since this will be running with your OpenAI key.
+- Only do so from trusted sources, since this code will be running on your machine.
 
 ### How to create a plugin
 - You can quickly add additional story contexts beyond the Cronus/Montero for MU/TH/UR to run in.

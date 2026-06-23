@@ -4,7 +4,7 @@ Bots to handle message/reponse
 import os
 import random
 
-from openai import OpenAI
+import ollama
 
 from muthur_gpt import constants
 
@@ -24,38 +24,48 @@ class ChatBot():
         if args.debug or config.get(constants.CONFIG_KEY_DEBUG):
             return TestBot(plugin)
         else:
-            return GPTBot(plugin.build_prompt(), config, args.api_key)
+            return OllamaBot(plugin.build_prompt(), config, args.host, args.model)
 
 
-class GPTBot(ChatBot):
+class OllamaBot(ChatBot):
     """
-    Primary chatGPT bot to handle interaction with muthur
+    Primary bot to handle interaction with muthur via a local Ollama model
     """
-    def __init__(self, prompt, config, api_key_arg=None):
+    def __init__(self, prompt, config, host_arg=None, model_arg=None):
         super().__init__()
         self.prompt = prompt  # to remove
-        api_key = api_key_arg or os.getenv(constants.ENVVAR_OPENAI_API_KEY) or \
-            config.get(constants.CONFIG_KEY_OPENAI_API_KEY)
-        if not api_key:
-            print("No openAI API key found in config, env, or args. "
-                  "Please obtain one from openAI and set it via one of these. "
-                  "methods. Exiting.")
+        host = host_arg or os.getenv(constants.ENVVAR_OLLAMA_HOST) or \
+            config.get(constants.CONFIG_KEY_OLLAMA_HOST)
+        self.host = host
+        self.client = ollama.Client(host=host)
+        try:
+            self.client.list()
+        except Exception:
+            print(f"Cannot reach Ollama at {host or 'the default host'}. "
+                  "Is the Ollama daemon running? Start it with `ollama serve`. "
+                  "Exiting.")
             exit(1)
-        self.client = OpenAI(api_key=api_key)
         system_message = {
                             "role": "system",
                             "content": prompt
                         }
 
         self.conversation = [system_message]
-        self.model = config.get(constants.CONFIG_KEY_OPENAI_MODEL)
+        self.model = model_arg or config.get(constants.CONFIG_KEY_OLLAMA_MODEL)
 
     def get_reply(self, user_input):
         user_message = {"role": "user", "content": user_input}
         self.conversation.append(user_message)
-        response = self.client.chat.completions.create(
-            model=self.model, messages=self.conversation)
-        bot_replay = response.choices[0].message.content
+        try:
+            response = self.client.chat(
+                model=self.model, messages=self.conversation)
+        except ollama.ResponseError as error:
+            if getattr(error, "status_code", None) == 404:
+                print(f"Model '{self.model}' is not available in Ollama. "
+                      f"Pull it first with `ollama pull {self.model}`. Exiting.")
+                exit(1)
+            raise
+        bot_replay = response["message"]["content"]
         # Include bot's response in the conversation for context in the next turn
         self.conversation.append(
             {"role": "assistant", "content": bot_replay})

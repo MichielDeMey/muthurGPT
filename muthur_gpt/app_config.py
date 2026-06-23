@@ -37,7 +37,7 @@ class Config:
             """
 
             keys_to_supply = [
-                'debug', 'skip_intro', 'openai_model', 'openai_api_key', 'default_speed',
+                'debug', 'skip_intro', 'ollama_model', 'ollama_host', 'default_speed',
                 'map_speed', 'prompt_wait_time', 'generic_bot_message', 'text_to_speech',
                 'misc_addendums', 'force_upper_case']  # to do - merge with keys_to_remove
             for key in keys_to_supply:
@@ -136,7 +136,7 @@ class Config:
 
         # Create a modified config before saving
         keys_to_remove = [
-            'debug', 'skip_intro', 'openai_model', 'openai_api_key', 'default_speed',
+            'debug', 'skip_intro', 'ollama_model', 'ollama_host', 'default_speed',
             'map_speed', 'prompt_wait_time', 'generic_bot_message', 'text_to_speech',
             'misc_addendums', 'force_upper_case'
         ]

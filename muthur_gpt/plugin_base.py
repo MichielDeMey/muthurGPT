@@ -83,7 +83,7 @@ class Plugin():
     def get_test_reply(self, user_input):
         """
         It's not required for plugins to implement a test reply.
-        This allows some testing when not connected to OpenAI API.
+        This allows some testing without running the Ollama model.
         If plugin returns an empty response, it should be replaced with temp text.
         """
         return ""
