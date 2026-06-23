@@ -42,3 +42,12 @@ CONFIG_KEY_FORCE_UPPER_CASE = "force_upper_case"
 
 # Envvars
 ENVVAR_OLLAMA_HOST = "OLLAMA_HOST"
+
+# Gemma 4 chat options and thinking-block format
+# https://ollama.com/library/gemma4
+GEMMA4_MODEL_KEYWORD = "gemma4"
+GEMMA4_CHAT_OPTIONS = {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 64,
+}

@@ -1,7 +1,7 @@
 {
   "debug": false,
   "skip_intro": false,
-  "ollama_model": "llama3.1",
+  "ollama_model": "gemma4:26b-mlx",
   "ollama_host": "http://localhost:11434",
   "header_name" : "MU/TH/UR",
   "default_speed": 0.02,

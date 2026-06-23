@@ -3,6 +3,7 @@ Bots to handle message/reponse
 """
 import os
 import random
+import re
 
 import ollama
 
@@ -45,31 +46,76 @@ class OllamaBot(ChatBot):
                   "Is the Ollama daemon running? Start it with `ollama serve`. "
                   "Exiting.")
             exit(1)
+        self.model = model_arg or config.get(constants.CONFIG_KEY_OLLAMA_MODEL)
+        self._verify_model_available()
         system_message = {
                             "role": "system",
                             "content": prompt
                         }
 
         self.conversation = [system_message]
-        self.model = model_arg or config.get(constants.CONFIG_KEY_OLLAMA_MODEL)
 
     def get_reply(self, user_input):
         user_message = {"role": "user", "content": user_input}
         self.conversation.append(user_message)
         try:
-            response = self.client.chat(
-                model=self.model, messages=self.conversation)
+            bot_replay = self._chat()
         except ollama.ResponseError as error:
             if getattr(error, "status_code", None) == 404:
                 print(f"Model '{self.model}' is not available in Ollama. "
                       f"Pull it first with `ollama pull {self.model}`. Exiting.")
                 exit(1)
             raise
-        bot_replay = response["message"]["content"]
         # Include bot's response in the conversation for context in the next turn
         self.conversation.append(
             {"role": "assistant", "content": bot_replay})
         return bot_replay
+
+    def _verify_model_available(self):
+        try:
+            self.client.show(self.model)
+        except ollama.ResponseError as error:
+            if getattr(error, "status_code", None) == 404:
+                print(f"Model '{self.model}' is not available in Ollama. "
+                      f"Pull it first with `ollama pull {self.model}`. Exiting.")
+                exit(1)
+            raise
+
+    def _chat(self):
+        chat_kwargs = {
+            "model": self.model,
+            "messages": self.conversation,
+        }
+        if self._uses_gemma4_format():
+            chat_kwargs["options"] = constants.GEMMA4_CHAT_OPTIONS
+        response = self.client.chat(**chat_kwargs)
+        content = response["message"]["content"]
+        if self._uses_gemma4_format():
+            content = self._strip_gemma4_thought_block(content)
+        return content
+
+    def _uses_gemma4_format(self):
+        """
+        Gemma 4 uses standard chat roles (system/user/assistant) but has
+        recommended sampling params and may emit thinking channel blocks
+        that must be stripped before display and conversation history.
+        """
+        return bool(self.model) and \
+            constants.GEMMA4_MODEL_KEYWORD in self.model.lower()
+
+    @staticmethod
+    def _strip_gemma4_thought_block(content):
+        """
+        Remove Gemma 4 thinking output from a response. Thoughts must not
+        be stored in multi-turn history per the model card.
+        """
+        return re.sub(
+            r"<\|channel>thought\n.*?<channel\|>",
+            "",
+            content,
+            count=1,
+            flags=re.DOTALL,
+        ).strip()
 
 
 class TestBot(ChatBot):
